@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 
 export const connectDB = async () => {
   const uri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/payroll_management";
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 5000,
+  });
   console.log(`MongoDB connected: ${mongoose.connection.host}`);
 };

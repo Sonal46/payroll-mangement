@@ -56,52 +56,43 @@ const allowedOriginPatterns = [
   /^https:\/\/.*\.vercel\.app$/i,
 ];
 
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    if (localOrigins.has(origin)) {
+      return callback(null, true);
+    }
+
+    if (
+      allowedOriginPatterns.some((pattern) =>
+        pattern instanceof RegExp ? pattern.test(origin) : pattern === origin
+      )
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(null, false);
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 200,
+};
+
 
 // CORS FIX
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) {
-        return callback(null, true);
-      }
-
-      if (localOrigins.has(origin)) {
-        return callback(null, true);
-      }
-
-      if (
-        allowedOriginPatterns.some((pattern) =>
-          pattern instanceof RegExp ? pattern.test(origin) : pattern === origin
-        )
-      ) {
-        return callback(null, true);
-      }
-
-      return callback(null, false);
-    },
-    methods: [
-      "GET",
-      "POST",
-      "PUT",
-      "PATCH",
-      "DELETE",
-      "OPTIONS",
-    ],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
-
+app.use(cors(corsOptions));
+app.options("/{*path}", cors(corsOptions));
 
 // Middleware
 app.use(express.json());
-
 app.use(morgan("dev"));
-
 app.use(
   "/uploads",
   express.static("uploads")
 );
-
 
 // Test API
 app.get("/api/health", (req, res) => {
